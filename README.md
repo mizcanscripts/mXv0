@@ -33,9 +33,7 @@ The project uses Python, JavaScript, Lua/Luau, and C/C++. Platform support varie
 
 <a name="obfuscators"></a>
 
-## <img src="assets/icons/unlock.svg" width="24" height="24" align="top" alt="">&nbsp; Obfuscators and loaders
-
-## Included deobfuscators
+## <img src="assets/icons/unlock.svg" width="24" height="24" align="top" alt="">&nbsp; Included deobfuscators
 
 This source bundle currently includes two Prometheus-focused tools:
 
