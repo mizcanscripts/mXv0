@@ -1,0 +1,99 @@
+<div align="center">
+
+<a href="https://leakd.fr"><img src="assets/banner.png" alt="LeakD Env Logger, by Prostone" width="100%"></a>
+
+<p>
+<a href="https://leakd.fr"><img src="assets/badge-website.svg" alt="website: leakd.fr"></a>
+<img src="assets/badge-author.svg" alt="made by Prostone">
+<img src="assets/badge-discord.svg" alt="discord: prostone_hel">
+<img src="assets/badge-language.svg" alt="language: C++20">
+<img src="assets/badge-luau.svg" alt="scripts: Luau">
+<img src="assets/badge-lines.svg" alt="lines of code: 140,000+">
+<img src="assets/badge-platform.svg" alt="platform: Windows x64">
+</p>
+
+### An env logger for Roblox scripts: every action a script takes, written down
+
+<img src="assets/icons/globe.svg" width="16" height="16" align="top" alt=""> [**leakd.fr**](https://leakd.fr) &emsp; <img src="assets/icons/download.svg" width="16" height="16" align="top" alt=""> [**Download**](https://github.com/prostone4/LeakD-EnvLogger/releases/latest) &emsp; <img src="assets/icons/bolt.svg" width="16" height="16" align="top" alt=""> [**Quick start**](#quick-start)
+
+</div>
+
+<img src="assets/divider.png" alt="" width="100%">
+
+<a name="what-is-it"></a>
+
+## <img src="assets/icons/info.svg" width="24" height="24" align="top" alt="">&nbsp; What is it?
+
+**LeakD Env Logger** is an env logger. Its goal is simple: **log every action a script does**.
+
+Give it a Luau script and read back what it really did: every call, every value it read or wrote, every hook,
+connection, request and decoded string. No game and no Roblox account needed.
+
+Written in **C++20**, for **Windows x64**: over **140,000 lines** of C++.
+
+<a name="obfuscators"></a>
+
+## <img src="assets/icons/unlock.svg" width="24" height="24" align="top" alt="">&nbsp; Obfuscators and loaders
+
+It can log just about any obfuscator, and loaders too.
+
+| | |
+|---|---|
+| **Obfuscators** | Luraph, Centurion, Wynfuscate, MoonSec, IronBrew, PSU, Prometheus, WeAreDevs, Hercules, luast, and many, many more |
+| **Loaders** | Luarmor, FlowAuth, and many more |
+
+<a name="see-it-work"></a>
+
+## <img src="assets/icons/eye.svg" width="24" height="24" align="top" alt="">&nbsp; See it work
+
+<div align="center">
+<img src="assets/web.png" alt="The web page of LeakD Env Logger running its example script" width="100%">
+</div>
+
+```text
+[0.000] START example.luau 1520 bytes, 51 lines
+[0.000] CALL identifyexecutor() -> "LeakD", "1.0.0"
+[0.000] SET Report.Parent = game.ReplicatedStorage
+[0.000] HOOK hookfunction(print, fn) -> print [#1]
+[0.000] CONNECT game.Players.PlayerAdded:Connect(fn) -> #2
+[0.000] HTTP GET "https://cdn.example/config.lua" via game:HttpGet -> 200 (simulated)
+[0.100] LOAD loadstring("return { speed = 24, key = \"sandbox-demo\" }") -> fn
+[0.100]   #1 PRINT [loader] speed 24
+[0.100] SET workspace.Player.Humanoid.WalkSpeed = 24
+[0.100] CALL writefile("loader_cache.txt", "sandbox-demo")
+[0.100] CALL setclipboard("https://cdn.example/?user=1")
+[1.001]   #3 CALL game.ReplicatedStorage.Report:FireServer("Player", 1, "LeakD 1.0.0")
+[41.384] END done
+```
+
+<a name="quick-start"></a>
+
+## <img src="assets/icons/bolt.svg" width="24" height="24" align="top" alt="">&nbsp; Quick start
+
+1. Download **`LeakD-EnvLogger-v1.0.0-win64.zip`** from [**Releases**](https://github.com/prostone4/LeakD-EnvLogger/releases/latest).
+2. Unzip it anywhere. Nothing to install.
+3. Double-click **`Start web page.bat`**, or use the command line from that folder:
+
+```powershell
+.\rbxenv script.luau                                   # the log, on screen
+.\rbxenv --jsonl run.jsonl script.luau                 # every event, as JSON Lines
+.\rbxenv --reconstruct clean.luau script.luau          # a readable script rebuilt from the log
+.\rbxenv --place-id 1234 --user-name Prostone script.luau
+.\rbxenv fetch 'loadstring(game:HttpGet("https://..."))()'
+.\rbxenv fetch --key YOUR-KEY https://api.luarmor.net/files/v4/loaders/ID.lua
+.\rbxenv --help                                        # every setting
+```
+
+<img src="assets/divider.png" alt="" width="100%">
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Prostone" width="150">
+
+## Made by Prostone
+
+<img src="assets/icons/globe.svg" width="16" height="16" align="top" alt=""> [leakd.fr](https://leakd.fr) &emsp; <img src="assets/icons/chat.svg" width="16" height="16" align="top" alt=""> Discord: `prostone_hel`
+
+<sub>Not affiliated with Roblox.</sub>
+
+</div>
