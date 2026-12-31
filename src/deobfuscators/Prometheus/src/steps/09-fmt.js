@@ -75,6 +75,14 @@ function run(context) {
     changed += tidy(context, counters);
     if (!changed) break;
   }
+  // The last round can remove the final name from a hoisted declaration after
+  // the in-round "husks" pass has already run. Never let an empty `local`
+  // survive to the printer: `local` with no binding is invalid Lua syntax.
+  const lateHusks = declare.dropEmpty(context.chunk);
+  if (lateHusks) {
+    counters.husks += lateHusks;
+    context.resolve();
+  }
   const moves = PASSES.reduce((total, [name]) => total + counters[name], 0);
   if (moves) {
     context.note(
