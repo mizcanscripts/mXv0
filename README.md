@@ -8,7 +8,7 @@
 <img src="assets/badges/badge-discord-user.svg" alt="discord: r37q">
 <img src="assets/badges/badge-language-py.svg" alt="language: Python">
 <img src="assets/badges/badge-scripts.svg" alt="scripts: Luau">
-<img src="assets/badge-lines.svg" alt="lines of code: 140,000+">
+<img src="assets/badges/badge-lines.svg" alt="lines of code: 140,000+">
 <img src="assets/badge-platform.svg" alt="platform: Windows x64">
 </p>
 
