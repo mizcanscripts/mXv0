@@ -6,7 +6,7 @@
 <a href="[https://leakd.fr](https://discord.gg/nAVrm7z7DE)"><img src="assets/badges/badge-server.svg" alt="server: .gg/nAVrm7z7DE"></a>
 <img src="assets/badges/badge-ogs-author.svg" alt="made by Mizumaru">
 <img src="assets/badges/badge-discord-user.svg" alt="discord: r37q">
-<img src="assets/badge-language.svg" alt="language: C++20">
+<img src="assets/badges/badge-language-py.svg" alt="language: Python">
 <img src="assets/badge-luau.svg" alt="scripts: Luau">
 <img src="assets/badge-lines.svg" alt="lines of code: 140,000+">
 <img src="assets/badge-platform.svg" alt="platform: Windows x64">
