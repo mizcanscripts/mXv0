@@ -84,7 +84,7 @@ It can log just about any obfuscator, and loaders too.
 .\rbxenv --help                                        # every setting
 ```
 
-<img src="assets/divider.png" alt="" width="100%">
+<img src="assets/uwu-divider-ig.png" alt="" width="100%">
 
 <div align="center">
 
