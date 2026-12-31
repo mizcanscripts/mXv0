@@ -1,0 +1,44 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="140" height="140"
+     viewBox="0 0 140 140"
+     fill="none">
+
+  <defs>
+    <linearGradient id="silver" x1="20" y1="10" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".2" stop-color="#858c96"/>
+      <stop offset=".38" stop-color="#ffffff"/>
+      <stop offset=".58" stop-color="#aeb5bf"/>
+      <stop offset=".78" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#777f89"/>
+    </linearGradient>
+
+    <filter id="shine" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g stroke="url(#silver)"
+     stroke-width="6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     filter="url(#shine)">
+
+    <circle cx="70" cy="70" r="51"/>
+
+    <path d="M70 62 V91"/>
+    <circle cx="70" cy="47" r="3"
+            fill="url(#silver)" stroke="none"/>
+  </g>
+
+  <path d="M35 36 A48 48 0 0 1 70 19"
+        stroke="#ffffff"
+        stroke-width="2"
+        stroke-linecap="round"
+        opacity=".9"/>
+</svg>
