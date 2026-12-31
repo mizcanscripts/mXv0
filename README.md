@@ -52,21 +52,15 @@ No separate loader deobfuscators are included in this bundle. Network-dependent 
 <img src="assets/preview.png" alt="The preview of mXv0 Prometheus deobfuscator running its example script" width="100%">
 </div>
 
-```text
-[0.000] START example.luau 1520 bytes, 51 lines
-[0.000] CALL identifyexecutor() -> "LeakD", "1.0.0"
-[0.000] SET Report.Parent = game.ReplicatedStorage
-[0.000] HOOK hookfunction(print, fn) -> print [#1]
-[0.000] CONNECT game.Players.PlayerAdded:Connect(fn) -> #2
-[0.000] HTTP GET "https://cdn.example/config.lua" via game:HttpGet -> 200 (simulated)
-[0.100] LOAD loadstring("return { speed = 24, key = \"sandbox-demo\" }") -> fn
-[0.100]   #1 PRINT [loader] speed 24
-[0.100] SET workspace.Player.Humanoid.WalkSpeed = 24
-[0.100] CALL writefile("loader_cache.txt", "sandbox-demo")
-[0.100] CALL setclipboard("https://cdn.example/?user=1")
-[1.001]   #3 CALL game.ReplicatedStorage.Report:FireServer("Player", 1, "LeakD 1.0.0")
-[41.384] END done
-```
+</a>
+
+**Input:**
+
+```lua
+-- PrometheusRust
+-- preset: Weak
+local n = 10 + 20
+print(n)
 
 <a name="quick-start"></a>
 
