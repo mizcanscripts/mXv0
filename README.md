@@ -49,7 +49,7 @@ No separate loader deobfuscators are included in this bundle. Network-dependent 
 ## <img src="assets/icons/eye.svg" width="24" height="24" align="top" alt="">&nbsp; See it work
 
 <div align="center">
-<img src="assets/web.png" alt="The web page of LeakD Env Logger running its example script" width="100%">
+<img src="assets/preview.png" alt="The preview of mXv0 Prometheus deobfuscator running its example script" width="100%">
 </div>
 
 ```text
