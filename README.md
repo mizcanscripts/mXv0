@@ -18,7 +18,7 @@
 
 </div>
 
-<img src="assets/divider.png" alt="" width="100%">
+<img src="assets/uwu-divider-iguess.png" alt="" width="100%">
 
 <a name="what-is-it"></a>
 
