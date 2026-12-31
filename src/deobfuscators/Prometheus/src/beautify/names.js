@@ -35,15 +35,23 @@ function words(text) {
   return found;
 }
 
+const MAX_HINT_SOURCE_LENGTH = 160;
+const MAX_HINT_NAME_LENGTH = 40;
+const URL_TEXT = /(?:https?|wss?):\/\//i;
+
 function camel(text) {
-  const parts = words(String(text || ''));
+  const source = String(text || '');
+  // Literal URLs and large payload strings are not useful identifier names.
+  // Bound work here too: obfuscated samples commonly contain very large strings.
+  if (source.length > MAX_HINT_SOURCE_LENGTH || URL_TEXT.test(source)) return null;
+  const parts = words(source);
   if (!parts.length) return null;
   const head = parts[0].toLowerCase();
   const tail = parts.slice(1).map((part) => (part === part.toUpperCase() && part.length > 1
     ? part
     : part[0].toUpperCase() + part.slice(1)));
   const candidate = head + tail.join('');
-  return isIdentifier(candidate) ? candidate : null;
+  return candidate.length <= MAX_HINT_NAME_LENGTH && isIdentifier(candidate) ? candidate : null;
 }
 
 function typeWord(text) {
@@ -56,6 +64,44 @@ function spelled(node) {
   const value = bare(node);
   if (!value || value.kind !== Kind.String) return null;
   return camel(value.value);
+}
+
+function tableHint(node) {
+  const value = bare(node);
+  if (!value || value.kind !== Kind.Table) return null;
+  const entries = value.entries || [];
+  // Small positional payloads often start with a meaningful field name, e.g.
+  // {"SkinColor", color}. Avoid guessing from large or mixed option tables.
+  if (!entries.length || entries.length > 8 || entries.some((entry) => entry.type !== 'item')) {
+    return null;
+  }
+  const first = bare(entries[0].value);
+  return first && first.kind === Kind.String ? camel(first.value) : null;
+}
+
+const HTTP_RESULTS = new Set([
+  'HttpGet', 'HttpGetAsync', 'HttpPost', 'GetAsync', 'PostAsync', 'RequestAsync',
+]);
+
+const METHOD_RESULTS = {
+  GetChildren: 'children',
+  GetDescendants: 'descendants',
+  GetPlayers: 'playerList',
+  GetMouse: 'mouse',
+  GetPivot: 'pivot',
+  GetFullName: 'fullName',
+  GetCurrentCamera: 'currentCamera',
+  GetPartsInPart: 'parts',
+  GetPartBoundsInBox: 'parts',
+  GetPartBoundsInRadius: 'parts',
+  GetTouchingParts: 'parts',
+  GetPlayingAnimationTracks: 'animationTracks',
+  Connect: 'connection',
+};
+
+function methodResult(method) {
+  if (HTTP_RESULTS.has(method)) return 'httpResponse';
+  return METHOD_RESULTS[method] || null;
 }
 
 function keyOf(node) {
@@ -100,7 +146,7 @@ function qualifierOf(args) {
   if (!first) return null;
   const said = bare(first);
   const text = said && said.kind === Kind.String ? said.value : optionName(first);
-  if (!text) return null;
+  if (!text || text.length > MAX_HINT_SOURCE_LENGTH || URL_TEXT.test(text)) return null;
   const parts = words(String(text));
   if (!parts.length || parts.length > QUALIFIERS) return null;
   return parts.join(' ');
@@ -123,6 +169,7 @@ function controlWord(table) {
       if (entryKey(entry) !== wanted) continue;
       const said = bare(entry.value);
       if (!said || said.kind !== Kind.String) continue;
+      if (said.value.length > MAX_HINT_SOURCE_LENGTH || URL_TEXT.test(said.value)) continue;
       const parts = words(said.value);
       if (!parts.length || parts.length > QUALIFIERS) continue;
       return parts.join(' ');
@@ -178,6 +225,7 @@ const PLUMBING = new Set(['raw', 'main', 'master', 'latest', 'download', 'releas
   'init', 'source', 'dl', 'api', 'v1', 'v2']);
 
 function fromUrl(text) {
+  if (!text || text.length > 2048) return null;
   const shown = String(text).split('?')[0].split('#')[0];
   const scheme = shown.indexOf('://');
   const path = scheme < 0 ? shown : shown.slice(scheme + 3);
@@ -235,6 +283,10 @@ function hintOf(node) {
       const named = camel(qualifier === null ? made : `${qualifier} ${made}`);
       if (named) return named;
     }
+    if (value.kind === Kind.MethodCall) {
+      const returned = methodResult(value.method);
+      if (returned) return returned;
+    }
     if (args.length === 1) {
       const named = spelled(args[0]);
       if (named) return named;
@@ -253,6 +305,7 @@ function hintOf(node) {
     }
     return null;
   }
+  if (value.kind === Kind.Table) return tableHint(value);
   if (value.kind === Kind.Index) {
     const key = keyOf(value);
     return key ? camel(key) : null;
