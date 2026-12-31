@@ -112,6 +112,13 @@ function main(argv) {
     return 3;
   }
 
+  if (result.validation && result.validation.fallback && !opts.quiet) {
+    process.stderr.write(
+      `pdeobf: output syntax validation failed; original input returned unchanged`
+      + ` (${result.validation.error})\n`,
+    );
+  }
+
   if (opts.out) {
     fs.writeFileSync(opts.out, result.code, 'latin1');
     if (tty) process.stderr.write(`\n${C.bold}done${C.reset} → ${C.cyan}${opts.out}${C.reset}\n`);
