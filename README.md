@@ -12,7 +12,7 @@
 <img src="assets/badges/badge-platform.svg" alt="platform: Linux x86_64">
 </p>
 
-### An env logger for Roblox scripts: every action a script takes, written down
+### mXv0 Deobfuscator Source: best-effort tools to make supported Lua and Luau scripts more readable
 
 <img src="assets/icons/globe.svg" width="16" height="16" align="top" alt=""> [**leakd.fr**](https://leakd.fr) &emsp; <img src="assets/icons/download.svg" width="16" height="16" align="top" alt=""> [**Download**](https://github.com/prostone4/LeakD-EnvLogger/releases/latest) &emsp; <img src="assets/icons/bolt.svg" width="16" height="16" align="top" alt=""> [**Quick start**](#quick-start)
 
