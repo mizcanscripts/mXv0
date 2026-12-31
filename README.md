@@ -52,7 +52,6 @@ No separate loader deobfuscators are included in this bundle. Network-dependent 
 <img src="assets/preview.png" alt="The preview of mXv0 Prometheus deobfuscator running its example script" width="100%">
 </div>
 
-</a>
 
 **Input:**
 
