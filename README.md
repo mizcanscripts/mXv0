@@ -24,12 +24,12 @@
 
 ## <img src="assets/icons/info.svg" width="24" height="24" align="top" alt="">&nbsp; What is it?
 
-**LeakD Env Logger** is an env logger. Its goal is simple: **log every action a script does**.
+**mXv0 Deobfuscator Source** is a collection of tools for analyzing and simplifying supported Lua and Luau scripts. It includes deobfuscation pipelines, a best-effort Prometheus-Rust static analyzer, and a local environment logger.
 
-Give it a Luau script and read back what it really did: every call, every value it read or wrote, every hook,
-connection, request and decoded string. No game and no Roblox account needed.
+Static analysis can simplify recognizable patterns, but results may be partial and should be reviewed. The environment logger records only behavior reached during its bounded simulation; it does not recover the original source or use a live Roblox account or game server.
 
-Written in **C++20**, for **Windows x64**: over **140,000 lines** of C++.
+The project uses Python, JavaScript, Lua/Luau, and C/C++. Platform support varies by tool. The native environment logger has been built and smoke-tested on Linux x86_64; Android ARM64 is an intended target but has not been verified.
+
 
 <a name="obfuscators"></a>
 
