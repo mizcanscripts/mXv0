@@ -13,6 +13,42 @@ class NotPrometheusError extends Error {
   }
 }
 
+function validateOutput(context, original, name = 'chunk') {
+  try {
+    const code = context.source();
+    parse(code, { name: `${name} (deobfuscated output)` });
+    return {
+      code,
+      validation: {
+        valid: true,
+        transformedOutputValid: true,
+        fallback: false,
+        error: null,
+      },
+    };
+  } catch (error) {
+    const message = error && error.message ? error.message : String(error);
+    // Keep the exposed AST/context in sync with the source that is returned.
+    // `source` parsed successfully before any passes were run.
+    context.chunk = parse(original, { name });
+    context.resolved = null;
+    context.resolve();
+    context.warn(`output syntax validation failed; original input returned unchanged: ${message}`);
+    context.bump('validation.fallback');
+    return {
+      code: original,
+      validation: {
+        // The original has already passed the parser above. Returning it is
+        // safer than publishing a transformed chunk with a syntax defect.
+        valid: true,
+        transformedOutputValid: false,
+        fallback: true,
+        error: message,
+      },
+    };
+  }
+}
+
 function deobfuscate(source, options = {}) {
   const name = options.name || 'chunk';
   let chunk = null;
@@ -29,9 +65,11 @@ function deobfuscate(source, options = {}) {
   }
   if (unparsable) throw unparsable;
   const context = run(chunk, options);
+  const checked = validateOutput(context, source, name);
   return {
-    code: context.source(),
-    chunk,
+    code: checked.code,
+    validation: checked.validation,
+    chunk: context.chunk,
     notes: context.notes,
     warnings: context.warnings,
     stats: context.stats,
@@ -42,6 +80,7 @@ function deobfuscate(source, options = {}) {
 
 module.exports = {
   deobfuscate,
+  validateOutput,
   NotPrometheusError,
   identify,
   parse,
