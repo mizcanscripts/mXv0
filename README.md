@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://leakd.fr"><img src="assets/banner.png" alt="LeakD Env Logger, by Prostone" width="100%"></a>
+<a href="https://discord.gg/nAVrm7z7DE"><img src="assets/banner.png" alt="mXv0 Deobfuscator Src, by Mizumaru" width="100%"></a>
 
 <p>
 <a href="https://leakd.fr"><img src="assets/badge-website.svg" alt="website: leakd.fr"></a>
