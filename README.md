@@ -60,6 +60,7 @@ No separate loader deobfuscators are included in this bundle. Network-dependent 
 -- preset: Weak
 local n = 10 + 20
 print(n)
+```
 
 <a name="quick-start"></a>
 
