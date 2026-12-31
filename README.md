@@ -9,7 +9,7 @@
 <img src="assets/badges/badge-language-py.svg" alt="language: Python">
 <img src="assets/badges/badge-scripts.svg" alt="scripts: Lua/Luau">
 <img src="assets/badges/badge-lines.svg" alt="code lines: 0">
-<img src="assets/badge-platform.svg" alt="platform: Windows x64">
+<img src="assets/badges/badge-platform.svg" alt="platform: Linux x86_64">
 </p>
 
 ### An env logger for Roblox scripts: every action a script takes, written down
