@@ -53,7 +53,7 @@ No separate loader deobfuscators are included in this bundle. Network-dependent 
 </div>
 
 
-**Input:**
+## Input:
 
 ```lua
 -- PrometheusRust
