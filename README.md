@@ -35,12 +35,16 @@ The project uses Python, JavaScript, Lua/Luau, and C/C++. Platform support varie
 
 ## <img src="assets/icons/unlock.svg" width="24" height="24" align="top" alt="">&nbsp; Obfuscators and loaders
 
-It can log just about any obfuscator, and loaders too.
+## Included deobfuscators
 
-| | |
+This source bundle currently includes two Prometheus-focused tools:
+
+| Tool | What it does |
 |---|---|
-| **Obfuscators** | Luraph, Centurion, Wynfuscate, MoonSec, IronBrew, PSU, Prometheus, WeAreDevs, Hercules, luast, and many, many more |
-| **Loaders** | Luarmor, FlowAuth, and many more |
+| **Prometheus** | Applies the included deobfuscation pipeline to supported Prometheus-style Lua scripts. Results may be partial or unsupported for some variants. |
+| **Prometheus-Rust** | Performs best-effort static analysis on Prometheus-Rust-shaped Lua/Luau. It does not run the obfuscator or execute the input, and may leave VM logic or runtime-generated behavior unresolved. |
+
+No separate loader deobfuscators are included in this bundle. Network-dependent loader stages may remain unresolved; no compatibility is guaranteed for other obfuscators or loaders.
 
 <a name="see-it-work"></a>
 
