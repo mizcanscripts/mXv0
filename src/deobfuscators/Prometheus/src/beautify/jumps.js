@@ -6,11 +6,15 @@ const { walk, collect } = require('../lua/walk');
 const { diverges, divergesBlock } = require('../util/flow');
 
 const TAILS = 8;
+// Bound speculative tail movement so a large goto region is left untouched.
+const TAIL_STATEMENTS = TAILS;
+const TAIL_NODES = TAILS * 64;
 
 const LOOPS = new Set([Kind.While, Kind.Repeat, Kind.NumericFor, Kind.GenericFor]);
 const LOOP_KINDS = LOOPS;
 
 const EXITS = new Set([Kind.Return, Kind.Break, Kind.Continue]);
+const LEAVING_KINDS = EXITS;
 
 function rootsOf(chunk) {
   const roots = [];
