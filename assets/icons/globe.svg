@@ -5,17 +5,17 @@
      fill="none">
 
   <defs>
-    <linearGradient id="liquidSilver" x1="15" y1="10" x2="125" y2="130" gradientUnits="userSpaceOnUse">
+    <linearGradient id="silver" x1="20" y1="10" x2="120" y2="130" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".22" stop-color="#9299a3"/>
-      <stop offset=".45" stop-color="#ffffff"/>
-      <stop offset=".68" stop-color="#aeb5be"/>
-      <stop offset=".85" stop-color="#ffffff"/>
+      <stop offset=".2" stop-color="#858c96"/>
+      <stop offset=".38" stop-color="#ffffff"/>
+      <stop offset=".58" stop-color="#aeb5bf"/>
+      <stop offset=".78" stop-color="#ffffff"/>
       <stop offset="1" stop-color="#777f89"/>
     </linearGradient>
 
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <filter id="shine" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -23,21 +23,28 @@
     </filter>
   </defs>
 
-  <g stroke="url(#liquidSilver)"
+  <g stroke="url(#silver)"
      stroke-width="5"
      stroke-linecap="round"
      stroke-linejoin="round"
-     filter="url(#glow)">
+     filter="url(#shine)">
 
-    <circle cx="70" cy="70" r="54"/>
+    <!-- Outer globe -->
+    <circle cx="70" cy="70" r="52"/>
 
-    <path d="M70 16
-             C44 36 39 52 39 70
-             S44 104 70 124"/>
+    <!-- Equator -->
+    <path d="M18 70 H122"/>
 
-    <path d="M70 16
-             C96 36 101 52 101 70
-             S96 104 70 124"/>
+    <!-- Longitude -->
+    <path d="M70 18 C43 36 43 104 70 122"/>
+    <path d="M70 18 C97 36 97 104 70 122"/>
 
   </g>
+
+  <!-- Subtle reflective highlight -->
+  <path d="M36 38 A48 48 0 0 1 65 19"
+        stroke="#ffffff"
+        stroke-width="2"
+        stroke-linecap="round"
+        opacity=".9"/>
 </svg>
