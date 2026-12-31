@@ -66,19 +66,30 @@ print(n)
 
 ## <img src="assets/icons/bolt.svg" width="24" height="24" align="top" alt="">&nbsp; Quick start
 
-1. Download **`LeakD-EnvLogger-v1.0.0-win64.zip`** from [**Releases**](https://github.com/prostone4/LeakD-EnvLogger/releases/latest).
-2. Unzip it anywhere. Nothing to install.
-3. Double-click **`Start web page.bat`**, or use the command line from that folder:
+1. Download this repository from GitHub using **Code → Download ZIP**, then extract it.
+2. Install **Node.js 18 or newer**.
+3. From the extracted repository folder, run either tool:
 
-```powershell
-.\rbxenv script.luau                                   # the log, on screen
-.\rbxenv --jsonl run.jsonl script.luau                 # every event, as JSON Lines
-.\rbxenv --reconstruct clean.luau script.luau          # a readable script rebuilt from the log
-.\rbxenv --place-id 1234 --user-name Prostone script.luau
-.\rbxenv fetch 'loadstring(game:HttpGet("https://..."))()'
-.\rbxenv fetch --key YOUR-KEY https://api.luarmor.net/files/v4/loaders/ID.lua
-.\rbxenv --help                                        # every setting
+```sh
+cd Prometheus
+node bin/pdeobf.js --help
+node bin/pdeobf.js input.lua -o output.lua
 ```
+
+For the Prometheus-Rust analyzer:
+
+```sh
+cd "../Prometheus Rust"
+node bin/prometheus-rust.js --help
+node bin/prometheus-rust.js input.lua --out output.lua --report analysis.json
+node --test test/prometheus-rust.test.js
+```
+
+No `npm install` or Rust compiler is required. The Prometheus-Rust tool is best-effort static analysis; review its output.
+
+If you find the project useful, please star the repository and join the **mXv0 Discord**: https://discord.gg/nAVrm7z7DE
+
+When reusing the source, preserve each folder’s `LICENSE` and any required notices, and credit mXv0 for its specific integrations. Misuse of material or rights controlled by Mizumaru may result in a takedown request, including a DMCA notice where legally applicable. This does not override the bundled MIT license or third-party rights.
 
 <img src="assets/uwu-divider-iguess.png" alt="" width="100%">
 
