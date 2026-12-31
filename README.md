@@ -14,7 +14,7 @@
 
 ### mXv0 best-effort tools to make supported Lua and Luau scripts more readable
 
-<img src="assets/icons/globe.svg" width="16" height="16" align="top" alt=""> [**leakd.fr**](https://leakd.fr) &emsp; <img src="assets/icons/download.svg" width="16" height="16" align="top" alt=""> [**Download**](https://github.com/prostone4/LeakD-EnvLogger/releases/latest) &emsp; <img src="assets/icons/bolt.svg" width="16" height="16" align="top" alt=""> [**Quick start**](#quick-start)
+<img src="assets/icons/globe.svg" width="16" height="16" align="top" alt=""> [**mXv0**](https://discord.gg/nAVrm7z7DE) &emsp; <img src="assets/icons/download.svg" width="16" height="16" align="top" alt=""> [**Download**](https://github.com/mizcanscripts/mXv0) &emsp; <img src="assets/icons/bolt.svg" width="16" height="16" align="top" alt=""> [**Quick start**](#quick-start)
 
 </div>
 
