@@ -3,7 +3,7 @@
 <a href="https://discord.gg/nAVrm7z7DE"><img src="assets/banner.png" alt="mXv0 Deobfuscator Src, by Mizumaru" width="100%"></a>
 
 <p>
-<a href="https://leakd.fr"><img src="assets/badge-website.svg" alt="website: leakd.fr"></a>
+<a href="[https://leakd.fr](https://discord.gg/nAVrm7z7DE)"><img src="assets/badge-server.svg" alt="server: .gg/nAVrm7z7DE"></a>
 <img src="assets/badge-author.svg" alt="made by Prostone">
 <img src="assets/badge-discord.svg" alt="discord: prostone_hel">
 <img src="assets/badge-language.svg" alt="language: C++20">
