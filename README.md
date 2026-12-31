@@ -97,7 +97,7 @@ When reusing the source, preserve each folder’s `LICENSE` and any required not
 
 <img src="assets/mizumaru-pfp.png" alt="Mizumaru" width="150">
 
-## Made by Prostone
+## Made by Mizumaru †
 
 <img src="assets/icons/globe.svg" width="16" height="16" align="top" alt=""> [mzx-wtf](https://mzx-wtf.cc.cd/main) &emsp; <img src="assets/icons/chat.svg" width="16" height="16" align="top" alt=""> Discord: `r37q`
 
