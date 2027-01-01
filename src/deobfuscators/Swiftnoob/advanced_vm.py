@@ -159,6 +159,9 @@ class SourceDecompiler:
         self.scopes: list[dict[str, Expr]] = [{}]
         self.pending: list[set[str]] = [set()]
         self.loop_names: list[str] = []
+        self.loop_exit_indices: list[int] = []
+        self.scope_kinds: list[str] = []
+        self.suppressed_enter_indices: list[int] = []
         self.lines: list[str] = []
         self.indent = 0
         self.reached = 0
@@ -180,6 +183,9 @@ class SourceDecompiler:
             "scopes": deepcopy(self.scopes),
             "pending": [set(scope) for scope in self.pending],
             "loop_names": list(self.loop_names),
+            "loop_exit_indices": list(self.loop_exit_indices),
+            "scope_kinds": list(self.scope_kinds),
+            "suppressed_enter_indices": list(self.suppressed_enter_indices),
             "indent": self.indent,
             "reached": self.reached,
             "terminated": self.terminated,
@@ -188,13 +194,17 @@ class SourceDecompiler:
         }
 
     def _restore(self, state: dict[str, Any]) -> None:
+        # A restored branch state must stay independent of the saved join snapshot.
         for key, value in state.items():
-            setattr(self, key, value)
+            setattr(self, key, deepcopy(value))
 
     def _same_join_state(self, state: dict[str, Any], join_index: int) -> bool:
         if not all(
             getattr(self, key) == state[key]
-            for key in ("stack", "markers", "scopes", "pending", "loop_names")
+            for key in (
+                "stack", "markers", "scopes", "pending", "loop_names", "loop_exit_indices",
+                "scope_kinds", "suppressed_enter_indices",
+            )
         ):
             return False
         registers = set(self.registers) | set(state["registers"])
@@ -293,6 +303,16 @@ class SourceDecompiler:
         self.closure_cache[target_index] = function
         return function
 
+    def _close_scopes_to(self, scope_count: int, minimum_indent: int) -> None:
+        while len(self.scopes) > scope_count and len(self.pending) > scope_count:
+            self.emit_pending()
+            self.pending.pop()
+            self.scopes.pop()
+            kind = self.scope_kinds.pop() if self.scope_kinds else "normal"
+            if kind == "normal":
+                self.indent = max(minimum_indent, self.indent - 1)
+                self.emit("end")
+
     def _conditional_block(self, pc_index: int, target_pc: int) -> None:
         target_index = target_pc - 1
         pc = pc_index + 1
@@ -311,14 +331,10 @@ class SourceDecompiler:
         branch_reached = self.reached
         branch_terminated = self.terminated
         branch_error = self.unsupported
+        branch_join = self._next_pc
 
         if branch_terminated and not branch_error:
-            while len(self.scopes) > base_scope_count:
-                self.emit_pending()
-                self.pending.pop()
-                self.scopes.pop()
-                self.indent -= 1
-                self.emit("end")
+            self._close_scopes_to(base_scope_count, base_indent + 1)
             self.indent = base_indent
             self.emit("end")
             self._restore(base)
@@ -326,6 +342,66 @@ class SourceDecompiler:
             self.terminated = False
             self.unsupported = None
             self._next_pc = target_index
+            return
+
+        # A forward jump at the end of the true arm is the conventional if/else
+        # layout: the conditional target starts the else arm and JUMP skips its tail.
+        has_else = (
+            branch_error is not None
+            and branch_error.startswith("branch exits structured region")
+            and branch_join is not None
+            and target_index < branch_join <= len(self.instructions)
+        )
+        if has_else and self.indent == base_indent + 1 and self._same_join_state(base, branch_join):
+            then_state = self._snapshot()
+            self._restore(base)
+            self.indent = base_indent
+            self.emit("else")
+            self.indent = base_indent + 1
+            self._run_region(target_index, branch_join)
+            else_reached = self.reached
+            else_error = self.unsupported
+            else_terminated = self.terminated
+
+            if else_error:
+                self._close_scopes_to(base_scope_count, base_indent + 1)
+                self.indent = base_indent
+                self.emit("end")
+                self._restore(base)
+                self.reached = max(base["reached"], branch_reached, else_reached)
+                self.unsupported = else_error
+                return
+
+            if else_terminated:
+                self._close_scopes_to(base_scope_count, base_indent + 1)
+                self.indent = base_indent
+                self.emit("end")
+                self._restore(then_state)
+                self.indent = base_indent
+                self.reached = max(base["reached"], branch_reached, else_reached)
+                self.terminated = False
+                self.unsupported = None
+                self._next_pc = branch_join
+                return
+
+            else_balanced = (
+                self.indent == base_indent + 1
+                and self._same_join_state(base, branch_join)
+            )
+            if else_balanced:
+                self.indent = base_indent
+                self.emit("end")
+                self._restore(base)
+                self.reached = max(base["reached"], branch_reached, else_reached)
+                self._next_pc = branch_join
+                return
+
+            self._close_scopes_to(base_scope_count, base_indent + 1)
+            self.indent = base_indent
+            self.emit("end")
+            self._restore(base)
+            self.reached = max(base["reached"], branch_reached, else_reached)
+            self.unsupported = f"conditional else merge not supported at instruction {pc}"
             return
 
         balanced = self.indent == base_indent + 1 and self._same_join_state(base, target_index)
@@ -336,14 +412,15 @@ class SourceDecompiler:
         else:
             diagnostic = None
 
-        # Keep the source emitted for this arm, but restore VM state to the skipped arm.
-        self._restore(base)
         if diagnostic:
-            # Close the partial if block so the best-effort source remains syntactically valid.
+            self._close_scopes_to(base_scope_count, base_indent + 1)
             self.indent = base_indent
             self.emit("end")
+            self._restore(base)
             self.unsupported = diagnostic
+            self.reached = max(base["reached"], branch_reached)
             return
+        self._restore(base)
         self.indent = base_indent
         self.emit("end")
         self.reached = max(base["reached"], branch_reached)
@@ -427,6 +504,12 @@ class SourceDecompiler:
 
     def assign_local(self, name: str, value: Expr) -> None:
         scope = self.scopes[-1]
+        if name in self.loop_names and value.code == name:
+            for index in range(len(self.scopes) - 1, -1, -1):
+                if name in self.scopes[index]:
+                    self.pending[index].discard(name)
+                    self.scopes[index][name] = var(name)
+                    return
         if name not in scope:
             self.emit(f"local {name} = {value.code}")
         elif name in self.pending[-1]:
@@ -440,7 +523,7 @@ class SourceDecompiler:
         for index in range(len(self.scopes) - 1, -1, -1):
             scope = self.scopes[index]
             if name in scope:
-                if self.loop_names and name == self.loop_names[-1] and value.code == name:
+                if name in self.loop_names and value.code == name:
                     self.pending[index].discard(name)
                     scope[name] = var(name)
                     return
@@ -516,6 +599,118 @@ class SourceDecompiler:
                 if exit_pc == step_index + 3:
                     return step_index, step_index + 1, exit_pc
         return None
+
+    def emit_generic_for(self, pc_index: int) -> int | None:
+        """Recover the common iterator-call loop shape emitted by this VM."""
+        if pc_index + 1 >= len(self.instructions):
+            self.unsupported = f"GENERIC_FOR missing ITERATOR_CALL at instruction {pc_index + 1}"
+            return None
+        iterator_index = pc_index + 1
+        iterator_ins = self.instructions[iterator_index]
+        if iterator_ins["opcode"] != 55:
+            self.unsupported = f"GENERIC_FOR missing ITERATOR_CALL at instruction {pc_index + 1}"
+            return None
+
+        _, _, _, exit_pc, result_register, result_count = iterator_ins["operands"]
+        exit_index = exit_pc - 1
+        iterator_pc = iterator_index + 1
+        if result_count < 1 or exit_index <= iterator_index or exit_index > len(self.instructions):
+            self.unsupported = f"invalid GENERIC_FOR bounds at instruction {pc_index + 1}"
+            return None
+
+        back_jumps = [
+            index for index in range(iterator_index + 1, exit_index)
+            if self.instructions[index]["opcode"] == 19
+            and self.instructions[index]["operands"][0] == iterator_pc
+        ]
+        if not back_jumps:
+            self.unsupported = f"GENERIC_FOR back-edge not found at instruction {pc_index + 1}"
+            return None
+        jump_index = back_jumps[-1]
+        if jump_index + 1 != exit_index:
+            self.unsupported = f"GENERIC_FOR exit does not follow its back-edge at instruction {pc_index + 1}"
+            return None
+
+        body_start = iterator_index + 1
+        names: list[str] = []
+        for body_pc in range(body_start, jump_index):
+            body_ins = self.instructions[body_pc]
+            if body_ins["opcode"] == 9:
+                name = constant_name(self.proto, body_ins["operands"][0])
+                names.append(name if _safe_identifier(name) else f"iter{len(names) + 1}")
+                if len(names) == result_count:
+                    break
+        while len(names) < result_count:
+            names.append(f"iter{len(names) + 1}")
+
+        # STACK_SIZE is metadata for GENERIC_FOR, not a source-level expression.
+        if self.stack and self.stack[-1].kind == "stack_size":
+            self.stack.pop()
+        marker = self.markers[-1] if self.markers else 0
+        if marker < 0 or marker > len(self.stack):
+            self.unsupported = f"invalid GENERIC_FOR stack marker at instruction {pc_index + 1}"
+            return None
+        iterator_values = self.stack[marker:]
+        if not iterator_values:
+            self.unsupported = f"GENERIC_FOR iterator expression missing at instruction {pc_index + 1}"
+            return None
+        iterator_code = ", ".join(value.code for value in iterator_values)
+
+        # The VM's iterator triple and open-result marker are consumed by GENERIC_FOR.
+        self.stack = self.stack[:marker]
+        if self.markers:
+            self.markers.pop()
+        post_setup = self._snapshot()
+        base_scope_count = len(self.scopes)
+        loop_scope_count = base_scope_count + 1
+        base_indent = self.indent
+        base_loop_names = list(self.loop_names)
+
+        self.emit(f"for {', '.join(names)} in {iterator_code} do")
+        self.indent += 1
+        self.scopes.append({name: var(name) for name in names})
+        self.pending.append(set())
+        self.loop_names.extend(names)
+        for index, name in enumerate(names):
+            self.registers[result_register + index] = var(name)
+        self.loop_exit_indices.append(exit_index)
+        if body_start < jump_index and self.instructions[body_start]["opcode"] == 6:
+            self.suppressed_enter_indices.append(body_start)
+
+        self._run_region(body_start, jump_index)
+        body_reached = self.reached
+        body_error = self.unsupported
+        body_terminated = self.terminated
+
+        # RETURN inside a loop only terminates iterations that actually occur; the
+        # iterator may be empty, so the function can still continue after the loop.
+        while len(self.scopes) > loop_scope_count:
+            self.emit_pending()
+            self.pending.pop()
+            self.scopes.pop()
+            kind = self.scope_kinds.pop() if self.scope_kinds else "normal"
+            if kind == "normal":
+                self.indent = max(base_indent + 1, self.indent - 1)
+                self.emit("end")
+        if len(self.scopes) < loop_scope_count:
+            body_error = body_error or f"GENERIC_FOR scope underflow at instruction {pc_index + 1}"
+        elif not body_error and not body_terminated and self.indent != base_indent + 1:
+            body_error = f"GENERIC_FOR scope merge not supported at instruction {pc_index + 1}"
+
+        if len(self.scopes) >= loop_scope_count:
+            self.emit_pending()
+            self.pending.pop()
+            self.scopes.pop()
+        self.loop_names = base_loop_names
+        self.indent = base_indent
+        self.emit("end")
+
+        self._restore(post_setup)
+        self.reached = max(post_setup["reached"], body_reached, exit_pc)
+        self.terminated = post_setup["terminated"]
+        self.unsupported = body_error
+        self._next_pc = exit_index
+        return exit_index
 
     def emit_numeric_for(self, pc_index: int) -> int | None:
         ins = self.instructions[pc_index]
@@ -596,27 +791,37 @@ class SourceDecompiler:
             else:
                 self.stack.append(self.stack[index])
         elif op == 6:
-            self.emit("do")
-            self.indent += 1
-            self.scopes.append({})
-            self.pending.append(set())
+            if self.suppressed_enter_indices and pc_index == self.suppressed_enter_indices[-1]:
+                self.suppressed_enter_indices.pop()
+                self.scope_kinds.append("suppressed")
+                self.scopes.append({})
+                self.pending.append(set())
+            else:
+                self.scope_kinds.append("normal")
+                self.emit("do")
+                self.indent += 1
+                self.scopes.append({})
+                self.pending.append(set())
         elif op == 7:
             if len(self.scopes) <= 1:
                 self.unsupported = f"scope underflow at instruction {pc}"
             else:
+                kind = self.scope_kinds.pop() if self.scope_kinds else "normal"
                 self.emit_pending()
                 self.pending.pop()
                 self.scopes.pop()
-                self.indent -= 1
-                self.emit("end")
+                if kind == "normal":
+                    self.indent -= 1
+                    self.emit("end")
         elif op == 8:
             value = self.pop(pc, "SET_LOCAL")
             if value is not None:
                 self.assign_local(constant_name(self.proto, n), value)
         elif op == 9:
             name = constant_name(self.proto, n)
-            self.scopes[-1][name] = var(name)
-            self.pending[-1].add(name)
+            if name not in self.loop_names:
+                self.scopes[-1][name] = var(name)
+                self.pending[-1].add(name)
         elif op == 10:
             self.stack.append(self.read_name(constant_name(self.proto, n)))
         elif op == 11:
@@ -661,7 +866,10 @@ class SourceDecompiler:
                 self.stack.append(self.stack[index] if 0 <= index < len(self.stack) else lit(None))
         elif op == 19:
             target_index = n - 1
-            if target_index <= pc_index:
+            if self.loop_exit_indices and target_index == self.loop_exit_indices[-1]:
+                self.emit("break")
+                self.terminated = True
+            elif target_index <= pc_index:
                 self.unsupported = f"backward JUMP at instruction {pc}"
             else:
                 self._next_pc = target_index
@@ -735,10 +943,19 @@ class SourceDecompiler:
             next_pc = self.emit_numeric_for(pc_index)
             if next_pc is None:
                 return
-            # The caller's main loop updates this program counter through the return value.
             self._next_pc = next_pc
         elif op == 54:
             self.unsupported = f"NUM_FOR_STEP outside a recognized loop at instruction {pc}"
+        elif op == 55:
+            self.unsupported = f"ITERATOR_CALL outside a recognized generic-for at instruction {pc}"
+        elif op == 57:
+            next_pc = self.emit_generic_for(pc_index)
+            if next_pc is not None:
+                self._next_pc = next_pc
+        elif op == 58:
+            base = self.markers[-1] if self.markers else 0
+            count = max(0, len(self.stack) - base)
+            self.stack.append(Expr(str(count), "stack_size", count))
         elif op == 56:
             pass
         elif op == 59:
