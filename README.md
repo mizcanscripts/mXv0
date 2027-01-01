@@ -3,7 +3,7 @@
 <a href="https://discord.gg/nAVrm7z7DE"><img src="assets/banner.png" alt="mXv0 Deobfuscator Src, by Mizumaru" width="100%"></a>
 
 <p>
-<a href="[https://leakd.fr](https://discord.gg/nAVrm7z7DE)"><img src="assets/badges/badge-server.svg" alt="server: .gg/nAVrm7z7DE"></a>
+<a href="[.gg/nAVrm7z7DE](https://discord.gg/nAVrm7z7DE)"><img src="assets/badges/badge-server.svg" alt="server: .gg/nAVrm7z7DE"></a>
 <img src="assets/badges/badge-ogs-author.svg" alt="made by Mizumaru">
 <img src="assets/badges/badge-discord-user.svg" alt="discord: r37q">
 <img src="assets/badges/badge-language-py.svg" alt="language: Python">
