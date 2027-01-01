@@ -6,6 +6,7 @@ from .passes import SOURCE_PASSES, limit_locals, strip_varargs, syms_in
 from .printer import to_source
 from . import decompile as _decompile
 from . import vm as _vm
+from .profile import classify_preset
 
 
 class Result:
