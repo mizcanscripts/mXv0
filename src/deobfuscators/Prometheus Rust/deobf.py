@@ -4,7 +4,7 @@ import argparse
 import os
 import sys
 
-from prom_deobf import LuaSyntaxError, deobfuscate
+from prom_deobf import LuaSyntaxError, classify_preset, deobfuscate
 from prom_deobf.decompile import DecompileError
 from prom_deobf.vm import VMError
 
@@ -36,6 +36,7 @@ def main():
         r = deobfuscate(text, args.keep_names, not args.no_devirt)
     except (OSError, LuaSyntaxError, VMError, DecompileError) as e:
         sys.exit("error: %s: %s" % (type(e).__name__, e))
+    profile = classify_preset(text, r)
     out = args.output or default_output(args.input)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="latin-1", newline="\n") as f:
@@ -44,6 +45,13 @@ def main():
         with open(args.disasm, "w", encoding="latin-1", newline="\n", errors="backslashreplace") as f:
             f.write("\n\n".join(r.disassembly) + "\n")
     if not args.quiet:
+        if profile["exact"]:
+            print("  preset detected: %s (explicit source tag)" % profile["preset"])
+        else:
+            print("  preset profile: " + profile["profile"])
+            if profile["candidates"]:
+                print("  candidate presets: " + ", ".join(profile["candidates"]))
+            print("  note: preset labels are usually not encoded; this is a layer-based heuristic.")
         for s in r.steps:
             print("  - " + s)
         for w in r.warnings:
