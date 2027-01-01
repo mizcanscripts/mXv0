@@ -84,3 +84,34 @@ test('deobfuscate output is reparsed before it is returned', () => {
   assert.equal(result.validation.fallback, false);
   parse(result.code);
 });
+
+test('large Prometheus sources drop unused folded locals before interpretation', () => {
+  const deadLocals = Array.from({ length: 32000 }, (_, index) =>
+    `local q${String(index).padStart(5, '0')}=(1+2)`).join(' ');
+  const source = `return(function(...)local t={"\\065";"\\066"} ${deadLocals} return t[1]end)(...)`;
+  assert.ok(Buffer.byteLength(source) > 600_000);
+
+  const result = deobfuscate(source, { name: 'large-prometheus-fixture.lua' });
+  assert.equal(result.detected.prometheus, true);
+  assert.equal(result.stats['decrypt.deadLiteralsRemoved'], 32000);
+  assert.equal(result.validation.valid, true);
+  assert.equal(result.validation.transformedOutputValid, true);
+  assert.equal(result.validation.fallback, false);
+  assert.match(result.code, /^return "A"\s*$/);
+  parse(result.code);
+});
+
+test('unused literal fast path preserves impure initializers and captured locals', () => {
+  const source = [
+    'local unused = sideEffect()',
+    'local captured = 41',
+    'local function readCaptured() return captured end',
+    'print(readCaptured())',
+  ].join('\n');
+  const result = deobfuscate(source, { detect: false });
+
+  assert.equal(result.validation.transformedOutputValid, true);
+  assert.match(result.code, /sideEffect\(\)/);
+  assert.match(result.code, /print\(41\)/);
+  parse(result.code);
+});
