@@ -1,0 +1,637 @@
+{
+  "input": "script_obf.lua (5).txt",
+  "payload_len": 1507,
+  "payload_checksum": "f661ed2f",
+  "header": 1,
+  "hard": false,
+  "xhard": false,
+  "prototype_count": 1,
+  "payload_bytes_consumed": 1503,
+  "prototypes": [
+    {
+      "index": 1,
+      "params": [],
+      "vararg": true,
+      "instructions": [
+        {
+          "opcode": 16,
+          "name": "MARK_STACK",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 18,
+          "name": "PUSH_MARKED_VALUE",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 8,
+          "name": "SET_LOCAL",
+          "operands": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 17,
+          "name": "RESET_STACK",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 10,
+          "name": "GET_NAME",
+          "operands": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 16,
+          "name": "MARK_STACK",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 10,
+          "name": "GET_NAME",
+          "operands": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 13,
+          "name": "CALL",
+          "operands": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 14,
+          "name": "RETURN",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 1,
+          "name": "PUSH_BOOL",
+          "operands": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 32,
+          "name": "ADD",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 32,
+          "name": "ADD",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            7,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            9,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 32,
+          "name": "ADD",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 1,
+          "name": "PUSH_BOOL",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 19,
+          "name": "JUMP",
+          "operands": [
+            32,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            11,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 19,
+          "name": "JUMP",
+          "operands": [
+            37,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            12,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 2,
+          "name": "PUSH_NIL",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 19,
+          "name": "JUMP",
+          "operands": [
+            42,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            13,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 0,
+          "name": "PUSH_CONST",
+          "operands": [
+            14,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 46,
+          "name": "NEW_TABLE",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "opcode": 3,
+          "name": "POP",
+          "operands": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "constants": [
+        {
+          "tag": 4,
+          "value": "I'll Do Everything"
+        },
+        {
+          "tag": 4,
+          "value": "VERITY"
+        },
+        {
+          "tag": 4,
+          "value": "print"
+        },
+        {
+          "tag": 3,
+          "value": 503505.0
+        },
+        {
+          "tag": 3,
+          "value": 487014.0
+        },
+        {
+          "tag": 3,
+          "value": 977779.0
+        },
+        {
+          "tag": 3,
+          "value": 764819.0
+        },
+        {
+          "tag": 4,
+          "value": "5AqGeZ"
+        },
+        {
+          "tag": 3,
+          "value": 463473.0
+        },
+        {
+          "tag": 3,
+          "value": 557523.0
+        },
+        {
+          "tag": 4,
+          "value": "AVlCb7w94b_Un"
+        },
+        {
+          "tag": 4,
+          "value": "AqHcxqDpT"
+        },
+        {
+          "tag": 4,
+          "value": "Fn_s8ChyitjTo"
+        },
+        {
+          "tag": 4,
+          "value": "dcav8H_rUgct"
+        },
+        {
+          "tag": 4,
+          "value": "QuMQzxD"
+        },
+        {
+          "tag": 4,
+          "value": "WM-eda057c5-1e7a6513"
+        }
+      ]
+    }
+  ],
+  "devirtualization": [
+    {
+      "source": "local VERITY = \"I'll Do Everything\"\nprint(VERITY)\n",
+      "reachable_instruction_count": 10,
+      "terminated_by_return": true,
+      "unsupported_reachable_instruction": null,
+      "statements": [
+        "local VERITY = \"I'll Do Everything\"",
+        "print(VERITY)"
+      ]
+    }
+  ]
+}
