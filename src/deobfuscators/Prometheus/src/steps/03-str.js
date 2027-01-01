@@ -356,8 +356,39 @@ function foldLookups(evaluator, root, context) {
   return counts;
 }
 
+function dropUnusedLiteralLocals(context) {
+  const body = context.chunk && context.chunk.body;
+  const statements = body && body.statements;
+  if (!Array.isArray(statements) || !statements.length) return 0;
+
+  const kept = [];
+  let removed = 0;
+  for (const statement of statements) {
+    const bindings = statement.kind === Kind.LocalDeclaration ? statement.bindings : null;
+    const names = statement.names;
+    const expressions = statement.expressions;
+    const wellFormed = Array.isArray(bindings) && bindings.length > 0
+      && Array.isArray(names) && bindings.length === names.length
+      && Array.isArray(expressions);
+    const unused = wellFormed && bindings.every((binding) => binding
+      && Array.isArray(binding.reads) && binding.reads.length === 0);
+    const pure = wellFormed && expressions.every((expression) => C.isConstant(expression));
+    if (unused && pure) removed += 1;
+    else kept.push(statement);
+  }
+
+  if (removed) {
+    body.statements = kept;
+    context.resolve();
+    context.note(`removed ${removed} unused literal declaration(s) before string analysis`, removed);
+    context.bump('decrypt.deadLiteralsRemoved', removed);
+  }
+  return removed;
+}
+
 function run(context) {
   context.resolve();
+  dropUnusedLiteralLocals(context);
   const counts = { folded: 0, strings: 0 };
   const evaluator = new Evaluator(context.chunk, context.options);
 
