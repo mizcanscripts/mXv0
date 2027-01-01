@@ -1,4 +1,4 @@
-"""Deobfuscator for Prometheus-Rust output."""
+"""Deobfuscator for Prometheus Rust output."""
 import gc
 
 from .lua_ast import Local, LocalFunc, LuaSyntaxError, Str, Table, parse, walk
