@@ -1,14 +1,15 @@
 {
   "name": "prometheus-deobfuscator",
   "version": "1.0.0",
-  "description": "Prometheus-style Lua source deobfuscator",
+  "description": "Prometheus-style Lua deobfuscator with conservative naming and syntax-checked output",
   "type": "commonjs",
   "main": "src/index.js",
   "bin": {
     "pdeobf": "bin/pdeobf.js"
   },
   "scripts": {
-    "deobf": "node bin/pdeobf.js"
+    "deobf": "node bin/pdeobf.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=18"
