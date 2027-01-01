@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Any
 
 # Reuse the repository's syntax-aware parser, rather than extracting Lua tables with regex.
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-PARSER_DIR = PROJECT_ROOT / "mXv0-Deobfuscation-src" / "Prometheus-Rust-Deobfuscator"
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PARSER_DIR = PROJECT_ROOT / "src" / "deobfuscators" / "Prometheus Rust"
 if str(PARSER_DIR) not in sys.path:
     sys.path.insert(0, str(PARSER_DIR))
 from prom_deobf.lua_ast import Local, Num, Table, parse, walk  # noqa: E402
