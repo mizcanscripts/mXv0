@@ -1,0 +1,1 @@
+"""Potatohook static deobfuscator package."""
