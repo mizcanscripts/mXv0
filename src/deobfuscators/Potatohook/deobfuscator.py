@@ -143,9 +143,15 @@ def analyze_sample(path: Path, out_dir: Path, run_mock: bool = True) -> dict[str
     except Exception as exc:
         raise PotatohookDecodeError(f"embedded SwiftNoob layer failed to decode: {exc}") from exc
 
-    devirtualization = [devirtualize_linear(proto) for proto in nested["prototypes"]]
-    mocks = [bounded_mock(proto) for proto in nested["prototypes"]] if run_mock else None
-    recovered_source = "\n".join(result["source"] for result in devirtualization)
+    prototypes = nested["prototypes"]
+    closure_cache: dict[int, Any] = {}
+    devirtualization = [
+        devirtualize_linear(proto, prototypes=prototypes, closure_cache=closure_cache)
+        for proto in prototypes
+    ]
+    mocks = [bounded_mock(proto) for proto in prototypes] if run_mock else None
+    # Prototype 1 is the main chunk; its closure expressions recursively include child bodies.
+    recovered_source = devirtualization[0]["source"] if devirtualization else ""
     recovered_path = out_dir / f"{stem}_recovered.lua"
     recovered_path.write_text(recovered_source, encoding="utf-8")
     payload_path = out_dir / f"{stem}_payload.bin"
@@ -190,7 +196,7 @@ def main() -> int:
         inner = report["inner_swiftnoob"]
         prototypes = inner["prototypes"]
         instruction_count = sum(len(proto["instructions"]) for proto in prototypes)
-        source_statements = sum(len(item["statements"]) for item in report["devirtualization"])
+        source_statements = len(report["devirtualization"][0]["statements"]) if report["devirtualization"] else 0
         print(
             f"{path.name}: outer base85 {report['outer_wrapper']['encoded_chars']} chars -> "
             f"{report['outer_wrapper']['decoded_inner_lua_bytes']} Lua bytes; "
