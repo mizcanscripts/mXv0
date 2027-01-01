@@ -24,9 +24,9 @@
 
 ## <img src="assets/icons/info.svg" width="24" height="24" align="top" alt="">&nbsp; What is it?
 
-**mXv0 Deobfuscator Source** is a collection of source tools for analyzing and simplifying supported Lua and Luau scripts. It includes the normal Prometheus deobfuscation pipeline, a Prometheus-Rust source deobfuscator and VM devirtualizer/decompiler, and a local environment logger.
+**mXv0 Deobfuscator Source** is a collection of source tools for analyzing and simplifying supported Lua and Luau scripts. It includes the normal Prometheus deobfuscation pipeline, the Prometheus Rust source deobfuscator and VM devirtualizer/decompiler, and a local environment logger.
 
-The Prometheus-Rust tool automatically applies recognized source transforms and VM recovery; you do not choose a preset before running it. Its preset report is heuristic because the preset name is usually not embedded, and some presets can produce indistinguishable output. Neither deobfuscator executes the submitted script. Review recovered code; syntax validity is not a proof of runtime equivalence.
+The Prometheus Rust tool automatically applies recognized source transforms and VM recovery; you do not choose a preset before running it. Its preset report is heuristic because the preset name is usually not embedded, and some presets can produce indistinguishable output. Neither deobfuscator executes the submitted script. Review recovered code; syntax validity is not a proof of runtime equivalence.
 
 The environment logger records only behavior reached during its bounded simulation; it does not recover the original source or use a live Roblox account or game server.
 
@@ -41,7 +41,7 @@ This source bundle includes two Prometheus-focused tools:
 | Tool | What it does |
 |---|---|
 | **Prometheus** | Applies the included source-to-source deobfuscation pipeline to supported Prometheus-style Lua scripts. Unsupported variants or syntax may remain unrecovered. |
-| **Prometheus-Rust** | Reverses recognized source layers, decodes supported VM bytecode, and devirtualizes/decompiles functions to Lua/Luau. It is algorithmic static analysis—not hardcoded sample output—and does not execute the input. Preset candidates are reported heuristically; an exact preset may be unknowable from the output. |
+| **Prometheus Rust** | Reverses recognized source layers, decodes supported VM bytecode, and devirtualizes/decompiles functions to Lua/Luau. It is algorithmic static analysis—not hardcoded sample output—and does not execute the input. Preset candidates are reported heuristically; an exact preset may be unknowable from the output. |
 
 No separate loader deobfuscators are included in this source bundle. Network-dependent loader stages may remain unresolved; no compatibility is guaranteed for other obfuscators or loaders.
 
@@ -67,26 +67,26 @@ print(n)
 ## <img src="assets/icons/bolt.svg" width="24" height="24" align="top" alt="">&nbsp; Quick start
 
 1. Download this repository using **Code → Download ZIP**, then extract it.
-2. Install **Node.js 18 or newer** for normal Prometheus and **Python 3.8 or newer** for Prometheus-Rust.
-3. From the extracted repository root, run either tool:
+2. Install **Node.js 18 or newer** for Prometheus and **Python 3.8 or newer** for Prometheus Rust.
+3. From the extracted repository root, run either tool. The paths below match the current `src/deobfuscators/` layout; quote `Prometheus Rust` because the directory name contains a space.
 
 ```sh
-node Prometheus-Deobfuscator-main/bin/pdeobf.js --help
-node Prometheus-Deobfuscator-main/bin/pdeobf.js input.lua -o output.lua
+node src/deobfuscators/Prometheus/bin/pdeobf.js --help
+node src/deobfuscators/Prometheus/bin/pdeobf.js input.lua -o output.lua
 
-python3 Prometheus-Rust-Deobfuscator/deobf.py --help
-python3 Prometheus-Rust-Deobfuscator/deobf.py input.lua -o output.lua
+python3 "src/deobfuscators/Prometheus Rust/deobf.py" --help
+python3 "src/deobfuscators/Prometheus Rust/deobf.py" input.lua -o output.lua
 ```
 
 Optional VM disassembly and profile tests:
 
 ```sh
-python3 Prometheus-Rust-Deobfuscator/deobf.py input.lua -o output.lua --disasm vm.txt
-(cd Prometheus-Rust-Deobfuscator && python3 tests/check_samples.py && python3 tests/test_profiles.py)
-(cd Prometheus-Deobfuscator-main && npm test)
+python3 "src/deobfuscators/Prometheus Rust/deobf.py" input.lua -o output.lua --disasm vm.txt
+(cd "src/deobfuscators/Prometheus Rust" && python3 tests/check_samples.py && python3 tests/test_profiles.py)
+(cd src/deobfuscators/Prometheus && npm test)
 ```
 
-The Rust CLI prints a preset profile and candidate list automatically. For example, it may report **Medium/Strong** rather than claim one exact preset when the input contains no decisive label. No `npm install`, `pip install`, or Rust compiler is required for these two deobfuscators.
+The Prometheus Rust CLI prints a preset profile and candidate list automatically. For example, it may report **Medium/Strong** rather than claim one exact preset when the input contains no decisive label. No `npm install`, `pip install`, or Rust compiler is required for these two deobfuscators.
 
 If you find the project useful, please star the repository and join the **mXv0 Discord**: https://discord.gg/nAVrm7z7DE
 
