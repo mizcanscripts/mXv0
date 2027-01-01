@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import re
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -135,11 +136,23 @@ def constant_name(proto: dict[str, Any], operand: int) -> str:
 
 
 class SourceDecompiler:
-    """Small symbolic stack compiler with a recognizer for the numeric-for VM pattern."""
+    """Symbolically lift stack bytecode, structured branches, loops, and closures."""
 
-    def __init__(self, proto: dict[str, Any]):
+    def __init__(
+        self,
+        proto: dict[str, Any],
+        prototypes: list[dict[str, Any]] | None = None,
+        closure_cache: dict[int, Expr] | None = None,
+        active_prototypes: set[int] | None = None,
+    ):
         self.proto = proto
         self.instructions = proto["instructions"]
+        self.prototypes = prototypes or [proto]
+        self.prototype_by_index = {p.get("index", i + 1): p for i, p in enumerate(self.prototypes)}
+        self.closure_cache = closure_cache if closure_cache is not None else {}
+        self.active_prototypes = set(active_prototypes or ())
+        if proto.get("index") is not None:
+            self.active_prototypes.add(proto["index"])
         self.stack: list[Expr] = []
         self.markers: list[int] = []
         self.registers: dict[int, Expr] = {}
@@ -151,10 +164,244 @@ class SourceDecompiler:
         self.reached = 0
         self.terminated = False
         self.unsupported: str | None = None
+        self._next_pc: int | None = None
 
     def emit(self, text: str) -> None:
-        if text:
-            self.lines.append("    " * self.indent + text)
+        if not text:
+            return
+        prefix = "    " * self.indent
+        self.lines.extend(prefix + line if line else "" for line in text.split("\n"))
+
+    def _snapshot(self) -> dict[str, Any]:
+        return {
+            "stack": deepcopy(self.stack),
+            "markers": list(self.markers),
+            "registers": deepcopy(self.registers),
+            "scopes": deepcopy(self.scopes),
+            "pending": [set(scope) for scope in self.pending],
+            "loop_names": list(self.loop_names),
+            "indent": self.indent,
+            "reached": self.reached,
+            "terminated": self.terminated,
+            "unsupported": self.unsupported,
+            "_next_pc": self._next_pc,
+        }
+
+    def _restore(self, state: dict[str, Any]) -> None:
+        for key, value in state.items():
+            setattr(self, key, value)
+
+    def _same_join_state(self, state: dict[str, Any], join_index: int) -> bool:
+        if not all(
+            getattr(self, key) == state[key]
+            for key in ("stack", "markers", "scopes", "pending", "loop_names")
+        ):
+            return False
+        registers = set(self.registers) | set(state["registers"])
+        changed = [reg for reg in registers if self.registers.get(reg) != state["registers"].get(reg)]
+        return all(self._reg_overwritten_before_read(reg, join_index) for reg in changed)
+
+    def _run_region(self, start: int, stop: int) -> int:
+        pc_index = start
+        while pc_index < stop:
+            self.reached = max(self.reached, pc_index + 1)
+            self._next_pc = None
+            self.process(pc_index)
+            if self.unsupported or self.terminated:
+                return pc_index
+            if self._next_pc is not None:
+                next_pc = self._next_pc
+                if next_pc <= pc_index:
+                    self.unsupported = f"backward control flow at instruction {pc_index + 1}"
+                    return pc_index
+                if next_pc > stop:
+                    self.unsupported = f"branch exits structured region at instruction {pc_index + 1}"
+                    return pc_index
+                pc_index = next_pc
+            else:
+                pc_index += 1
+        return pc_index
+
+    def _reg_overwritten_before_read(self, register: int, start: int) -> bool:
+        """Prove every forward CFG path overwrites a register before reading it."""
+        todo = [start]
+        visited: set[int] = set()
+        while todo:
+            pc_index = todo.pop()
+            if pc_index in visited:
+                continue
+            visited.add(pc_index)
+            if pc_index >= len(self.instructions):
+                continue
+            ins = self.instructions[pc_index]
+            op = ins["opcode"]
+            n, a, b, c, d, e = ins["operands"]
+            if op == 50 and n == register:  # PUSH_REGISTER reads it
+                return False
+            if op == 49 and n == register:  # SAVE_REGISTER overwrites it
+                continue
+            if op in (14, 15):  # A return ends this path without using the value.
+                continue
+            if op in (53, 54):
+                loop_regs = (n, a, b)
+                if register in loop_regs:
+                    return False
+                return False  # Loop exits/backedges need dedicated liveness handling.
+            if op == 19:
+                target = n - 1
+                if target <= pc_index:
+                    return False
+                todo.append(target)
+                continue
+            if op in (20, 21, 22):
+                target = n - 1
+                if target <= pc_index:
+                    return False
+                todo.extend((pc_index + 1, target))
+                continue
+            todo.append(pc_index + 1)
+        return True
+
+    def _closure_expr(self, operand: int, pc: int) -> Expr | None:
+        target_index = operand + 1
+        child = self.prototype_by_index.get(target_index)
+        if child is None:
+            self.unsupported = f"PUSH_CLOSURE target {target_index} missing at instruction {pc}"
+            return None
+        if target_index in self.closure_cache:
+            return self.closure_cache[target_index]
+        params = [
+            name if _safe_identifier(name) else f"arg{index + 1}"
+            for index, name in enumerate(child.get("params", []))
+        ]
+        if child.get("vararg"):
+            params.append("...")
+        if target_index in self.active_prototypes:
+            body = "    -- recursive closure omitted to avoid infinite expansion"
+        else:
+            child_result = SourceDecompiler(
+                child,
+                prototypes=self.prototypes,
+                closure_cache=self.closure_cache,
+                active_prototypes=self.active_prototypes,
+            ).run()
+            child_source = child_result["source"].rstrip("\n")
+            body = "\n".join("    " + line if line else "" for line in child_source.split("\n"))
+            if not body:
+                body = "    -- empty function body"
+        function = Expr(f"function({', '.join(params)})\n{body}\nend", "function")
+        self.closure_cache[target_index] = function
+        return function
+
+    def _conditional_block(self, pc_index: int, target_pc: int) -> None:
+        target_index = target_pc - 1
+        pc = pc_index + 1
+        if target_index <= pc_index or target_index > len(self.instructions):
+            self.unsupported = f"invalid conditional target {target_pc} at instruction {pc}"
+            return
+        condition = self.pop(pc, "JUMP_IF_FALSE_POP")
+        if condition is None:
+            return
+        base = self._snapshot()
+        base_scope_count = len(self.scopes)
+        base_indent = self.indent
+        self.emit(f"if {condition.code} then")
+        self.indent += 1
+        self._run_region(pc_index + 1, target_index)
+        branch_reached = self.reached
+        branch_terminated = self.terminated
+        branch_error = self.unsupported
+
+        if branch_terminated and not branch_error:
+            while len(self.scopes) > base_scope_count:
+                self.emit_pending()
+                self.pending.pop()
+                self.scopes.pop()
+                self.indent -= 1
+                self.emit("end")
+            self.indent = base_indent
+            self.emit("end")
+            self._restore(base)
+            self.reached = max(base["reached"], branch_reached)
+            self.terminated = False
+            self.unsupported = None
+            self._next_pc = target_index
+            return
+
+        balanced = self.indent == base_indent + 1 and self._same_join_state(base, target_index)
+        if branch_error:
+            diagnostic = branch_error
+        elif not balanced:
+            diagnostic = f"conditional branch merge not supported at instruction {pc}"
+        else:
+            diagnostic = None
+
+        # Keep the source emitted for this arm, but restore VM state to the skipped arm.
+        self._restore(base)
+        if diagnostic:
+            # Close the partial if block so the best-effort source remains syntactically valid.
+            self.indent = base_indent
+            self.emit("end")
+            self.unsupported = diagnostic
+            return
+        self.indent = base_indent
+        self.emit("end")
+        self.reached = max(base["reached"], branch_reached)
+        self._next_pc = target_index
+
+    def _logical_branch(self, pc_index: int, opcode: int, target_pc: int) -> None:
+        target_index = target_pc - 1
+        pc = pc_index + 1
+        if target_index <= pc_index or target_index > len(self.instructions) or not self.stack:
+            self.unsupported = f"invalid short-circuit target {target_pc} at instruction {pc}"
+            return
+        condition = self.stack[-1]
+        base = self._snapshot()
+        base_line_count = len(self.lines)
+        self.stack.pop()  # The fall-through arm evaluates the right-hand expression.
+        self._run_region(pc_index + 1, target_index)
+        fall_reached = self.reached
+        fall_error = self.unsupported
+        fall_terminated = self.terminated
+        fall_lines = self.lines[base_line_count:]
+
+        if fall_error or fall_terminated or fall_lines:
+            self._restore(base)
+            del self.lines[base_line_count:]
+            self.unsupported = fall_error or f"short-circuit arm has side effects at instruction {pc}"
+            return
+        if len(self.stack) != len(base["stack"]) or not self.stack:
+            self._restore(base)
+            del self.lines[base_line_count:]
+            self.unsupported = f"short-circuit stack merge failed at instruction {pc}"
+            return
+        if self.stack[:-1] != base["stack"][:-1] or self.markers != base["markers"]:
+            self._restore(base)
+            del self.lines[base_line_count:]
+            self.unsupported = f"short-circuit state merge failed at instruction {pc}"
+            return
+        if self.scopes != base["scopes"] or self.pending != base["pending"]:
+            self._restore(base)
+            del self.lines[base_line_count:]
+            self.unsupported = f"short-circuit scope merge failed at instruction {pc}"
+            return
+        changed_registers = set(self.registers) | set(base["registers"])
+        changed_registers = {
+            reg for reg in changed_registers
+            if self.registers.get(reg) != base["registers"].get(reg)
+        }
+        if any(not self._reg_overwritten_before_read(reg, target_index) for reg in changed_registers):
+            self._restore(base)
+            del self.lines[base_line_count:]
+            self.unsupported = f"short-circuit register merge failed at instruction {pc}"
+            return
+        right = self.stack[-1]
+        operator = "and" if opcode == 21 else "or"
+        merged = Expr(f"({condition.code} {operator} {right.code})")
+        self._restore(base)
+        self.stack[-1] = merged
+        self.reached = max(base["reached"], fall_reached)
+        self._next_pc = target_index
 
     def emit_pending(self) -> None:
         if not self.pending:
@@ -219,6 +466,15 @@ class SourceDecompiler:
         else:
             target = f"{table.code}[{key.code}]"
         self.emit(f"{target} = {value.code}")
+
+    def set_list(self, register: int, first_index: int, values: list[Expr]) -> None:
+        table = self.registers.get(register)
+        if table is None or table.kind != "table" or table.entries is None:
+            self.unsupported = f"SET_LIST target register {register} is not a known table"
+            return
+        for offset, value in enumerate(values):
+            table.entries[first_index + offset] = value
+        table.code = render_table(table)
 
     def call(self, pc: int, n_args: int, result_count: int) -> None:
         if not self.markers:
@@ -367,6 +623,10 @@ class SourceDecompiler:
             value = self.pop(pc, "SET_NAME")
             if value is not None:
                 self.assign_name(constant_name(self.proto, n), value)
+        elif op == 12:
+            function = self._closure_expr(n, pc)
+            if function is not None:
+                self.stack.append(function)
         elif op == 13:
             self.call(pc, n, a)
         elif op == 14:
@@ -375,6 +635,8 @@ class SourceDecompiler:
                     self.unsupported = f"RETURN stack underflow at instruction {pc}"
                     return
                 self.emit("return " + ", ".join(value.code for value in self.stack[-n:]))
+            else:
+                self.emit("return")
             self.terminated = True
         elif op == 15:
             if not self.markers:
@@ -398,9 +660,15 @@ class SourceDecompiler:
                 index = self.markers[-1] + n
                 self.stack.append(self.stack[index] if 0 <= index < len(self.stack) else lit(None))
         elif op == 19:
-            self.unsupported = f"unstructured JUMP at instruction {pc}"
-        elif op in (20, 21, 22):
-            self.unsupported = f"conditional control flow {op} at instruction {pc}"
+            target_index = n - 1
+            if target_index <= pc_index:
+                self.unsupported = f"backward JUMP at instruction {pc}"
+            else:
+                self._next_pc = target_index
+        elif op == 20:
+            self._conditional_block(pc_index, n)
+        elif op in (21, 22):
+            self._logical_branch(pc_index, op, n)
         elif op == 23:
             value = self.pop(pc, "NOT")
             if value is not None:
@@ -452,6 +720,17 @@ class SourceDecompiler:
                 self.registers[n] = value
         elif op == 50:
             self.stack.append(self.registers.get(n, lit(None)))
+        elif op == 51:
+            if not self.markers:
+                self.unsupported = f"SET_LIST without MARK_STACK at instruction {pc}"
+                return
+            marker = self.markers.pop()
+            if marker < 0 or marker > len(self.stack):
+                self.unsupported = f"invalid SET_LIST stack marker at instruction {pc}"
+                return
+            values = self.stack[marker:]
+            del self.stack[marker:]
+            self.set_list(n, a, values)
         elif op == 53:
             next_pc = self.emit_numeric_for(pc_index)
             if next_pc is None:
@@ -473,18 +752,8 @@ class SourceDecompiler:
             self.unsupported = f"reachable opcode {op} at instruction {pc}"
 
     def run(self) -> dict[str, Any]:
-        pc_index = 0
-        self._next_pc: int | None = None
-        while pc_index < len(self.instructions):
-            self.reached = max(self.reached, pc_index + 1)
-            self._next_pc = None
-            self.process(pc_index)
-            if self.unsupported or self.terminated:
-                break
-            if self._next_pc is not None:
-                pc_index = self._next_pc
-            else:
-                pc_index += 1
+        self._next_pc = None
+        self._run_region(0, len(self.instructions))
         if self.unsupported:
             self.emit(f"-- Devirtualization stopped: {self.unsupported}.")
         return {
@@ -496,8 +765,12 @@ class SourceDecompiler:
         }
 
 
-def devirtualize(proto: dict[str, Any]) -> dict[str, Any]:
-    return SourceDecompiler(proto).run()
+def devirtualize(
+    proto: dict[str, Any],
+    prototypes: list[dict[str, Any]] | None = None,
+    closure_cache: dict[int, Expr] | None = None,
+) -> dict[str, Any]:
+    return SourceDecompiler(proto, prototypes=prototypes, closure_cache=closure_cache).run()
 
 
 # ----- Restricted, isolated test world -----
